@@ -145,6 +145,7 @@
   }
   function ctas(c) {
     var b = he ? "" : "/en", pl = place(c);
+    if (c.slug === "israel") return "";
     return '<div class="wx-links"><a class="tip-cta" href="' + b + "/tip/" + c.slug + '">' + esc(S.fmt(L.tip_cta, { place: pl })) + '</a><a class="tip-cta alt" href="' + b + "/electricity/" + c.slug + '">' + esc(S.fmt(L.elec_cta, { place: pl })) + "</a></div>";
   }
   function head(c) {
