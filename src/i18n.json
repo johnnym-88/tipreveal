@@ -205,7 +205,19 @@
   "e_empty": "בוחרים מדינה מהרשימה או מחפשים בהקלדה, ורואים איזה שקע משתמשים בה ואם צריך מתאם.",
   "e_back": "→ בחזרה ל-Kama Tip",
   "elec_cta": "🔌 איזה שקע חשמל יש {place}?",
-  "tip_cta": "💵 כמה טיפ משאירים {place}?"
+  "tip_cta": "💵 כמה טיפ משאירים {place}?",
+  "wx_link": "☀️ מה מזג האוויר בחו״ל?",
+  "wx_title": "מזג אוויר בחו״ל: תחזית ל-7 ימים ואקלים לפי חודשים | Ma Mezeg?",
+  "wx_desc": "בוחרים יעד ורואים תחזית מזג אוויר ל-7 הימים הקרובים, טמפרטורות וגשם בכל חודש בשנה, ומה כדאי לארוז.",
+  "wx_h1": "מה מזג האוויר בחו״ל?",
+  "wx_lead": "בוחרים יעד ורואים תחזית ל-7 ימים, איך מזג האוויר נראה בכל חודש בשנה, ומה כדאי לארוז.",
+  "w_h1_a": "מה מזג האוויר",
+  "w_h1_place": "בחו״ל?",
+  "w_receipt_head": "מזג אוויר",
+  "w_label": "לאן טסים?",
+  "w_pick": "בחרו מדינה",
+  "w_empty": "בוחרים מדינה מהרשימה או מחפשים בהקלדה, ורואים תחזית ל-7 ימים, אקלים לפי חודשים ומה לארוז.",
+  "wx_cta": "☀️ מה מזג האוויר {place}?"
  },
  "en": {
   "tagline": "Restaurant tip calculator for travelers",
@@ -416,6 +428,18 @@
   "e_empty": "Pick a country from the list or search by typing, to see its plug type and whether you need an adapter.",
   "e_back": "← Back to Kama Tip",
   "elec_cta": "🔌 Which power plug {place}?",
-  "tip_cta": "💵 How much to tip {place}?"
+  "tip_cta": "💵 How much to tip {place}?",
+  "wx_link": "☀️ What's the weather abroad?",
+  "wx_title": "Weather abroad: 7-day forecast and climate by month | Ma Mezeg?",
+  "wx_desc": "Pick a destination to see the 7-day weather forecast, typical temperatures and rain for every month, and what to pack.",
+  "wx_h1": "What's the weather abroad?",
+  "wx_lead": "Pick a destination to see a 7-day forecast, what the weather is like in each month, and what to pack.",
+  "w_h1_a": "What's the weather",
+  "w_h1_place": "abroad?",
+  "w_receipt_head": "Weather",
+  "w_label": "Where are you going?",
+  "w_pick": "Choose a country",
+  "w_empty": "Pick a country from the list or type to search, and see a 7-day forecast, climate by month and what to pack.",
+  "wx_cta": "☀️ What's the weather {place}?"
  }
 }

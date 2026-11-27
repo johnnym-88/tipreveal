@@ -19,10 +19,21 @@ const I18N = JSON.parse(read("src/i18n.json"));
 const TEMPLATE = read("src/page.html");
 const DOC_TEMPLATE = read("src/doc.html");
 const ELEC_TEMPLATE = read("src/electricity.html");
+const WX_TEMPLATE = read("src/weather.html");
 const SITE_CFG = JSON.parse(read("data/site.json"));
 if (!SITE_CFG.contactEmail) console.warn("WARNING: data/site.json has no contactEmail, so the privacy page will have no contact section.");
 const ELEC = JSON.parse(read("data/electricity.json"));
 for (const c of data) if (!ELEC[c.slug]) throw new Error("No electricity data for " + c.slug);
+const WXD = JSON.parse(read("data/weather.json"));
+for (const c of data) {
+  if (c.slug === "israel") continue;
+  const cs = WXD[c.slug];
+  if (!cs || !cs.length) throw new Error("No weather cities for " + c.slug);
+  for (const ct of cs) {
+    if (!ct.en || !ct.he || !Number.isFinite(ct.lat) || !Number.isFinite(ct.lon) || Math.abs(ct.lat) > 90 || Math.abs(ct.lon) > 180) throw new Error("Bad weather city for " + c.slug + ": " + JSON.stringify(ct));
+  }
+}
+const WXC = data.filter((c) => WXD[c.slug]);
 const N = data.length;
 const LANGS = ["he", "en"];
 
@@ -118,10 +129,10 @@ function write(rel, content) {
 }
 
 /* ---------- version hash for cache busting ---------- */
-const appJs = read("src/app.js"), sharedJs = read("src/shared.js"), cardJs = read("src/card.js"), a11yJs = read("src/a11y.js"), electricityJs = read("src/electricity.js"), electricityHtml = read("src/electricity.html"), css = read("src/style.css");
+const appJs = read("src/app.js"), sharedJs = read("src/shared.js"), cardJs = read("src/card.js"), a11yJs = read("src/a11y.js"), electricityJs = read("src/electricity.js"), electricityHtml = read("src/electricity.html"), weatherJs = read("src/weather.js"), css = read("src/style.css");
 const dataJs = "window.TIPS=" + JSON.stringify(data) + ";";
 const i18nJs = "window.I18N=" + JSON.stringify(I18N) + ";";
-const VER = crypto.createHash("md5").update(appJs + sharedJs + cardJs + a11yJs + electricityJs + JSON.stringify(ELEC) + electricityHtml + css + dataJs + i18nJs).digest("hex").slice(0, 8);
+const VER = crypto.createHash("md5").update(appJs + sharedJs + cardJs + a11yJs + electricityJs + JSON.stringify(ELEC) + electricityHtml + weatherJs + JSON.stringify(WXD) + read("src/weather.html") + css + dataJs + i18nJs).digest("hex").slice(0, 8);
 
 /* ---------- page sections ---------- */
 function infoSection(l) {
@@ -244,7 +255,7 @@ function buildPage(l, kind, c) {
     lang: l, dir: L.dir, title: esc(title), description: esc(description), canonical,
     alternates: alternates(hePath, enPath), ogImage: SITE + (l === "he" ? "/og.png" : "/og-en.png"),
     jsonld: `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>`, ver: VER, theme,
-    elecHref: l === "he" ? "/electricity" : "/en/electricity", elecLink: isCountry ? "" : `<a class="elec-link" href="${l === "he" ? "/electricity" : "/en/electricity"}">${L.elec_link}</a>`, a11yLink: `<a href="${l === "he" ? "/accessibility" : "/en/accessibility"}">${L.a11y_link}</a>`, privacyHref: l === "he" ? "/privacy" : "/en/privacy", contactBtn: contactBtn(l), homeHref: homePath(l), langHref: isCountry ? urlPath(c, other) : homePath(other),
+    elecHref: l === "he" ? "/electricity" : "/en/electricity", wxText: (isCountry && c.slug !== "israel") ? fmt(L.wx_cta, { place: S.placeOf(c, l, L, false) }) : L.wx_link, wxHref: (isCountry && c.slug !== "israel") ? (l === "he" ? "" : "/en") + "/weather/" + c.slug : (l === "he" ? "/weather" : "/en/weather"), elecLink: isCountry ? "" : `<a class="elec-link" href="${l === "he" ? "/electricity" : "/en/electricity"}">${L.elec_link}</a>`, a11yLink: `<a href="${l === "he" ? "/accessibility" : "/en/accessibility"}">${L.a11y_link}</a>`, privacyHref: l === "he" ? "/privacy" : "/en/privacy", contactBtn: contactBtn(l), homeHref: homePath(l), langHref: isCountry ? urlPath(c, other) : homePath(other),
     h1_place: isCountry ? S.placeOf(c, l, L, false) + "?" : L.h1_abroad,
     heroP: isCountry ? `<span data-nosnippet>${answerSentence(c, l, true)}</span>` : L.hero_p,
     quickAria: L.quick_aria_favs, brand: BRAND, quickHtml,
@@ -349,6 +360,42 @@ function buildElectricity(l, c) {
   return render(ELEC_TEMPLATE, vars);
 }
 
+/* ---------- weather: static per-country text (SEO) ---------- */
+const hePrep = (n) => "ב" + (n[0] === "ו" ? "ו" : "") + n;
+function wxFacts(c, l) {
+  const L = I18N[l], he = l === "he", cs = WXD[c.slug];
+  const place = S.placeOf(c, l, L, false);
+  const names = cs.map((x) => (he ? x.he : x.en).replace(/ \(.*\)$/, ""));
+  const list = names.join(he ? ", " : ", ");
+  const title = he ? `מזג אוויר ${place} (${list}) | תחזית ל-7 ימים ואקלים | Ma Mezeg?` : `Weather ${place} (${list}) | 7-day forecast and climate | Ma Mezeg?`;
+  const desc = he ? `מה מזג האוויר ${place}? תחזית ל-7 ימים ל${list}, טמפרטורות וגשם בכל חודש בשנה, ומה כדאי לארוז.`
+    : `What's the weather ${place}? 7-day forecast for ${list}, typical temperatures and rain for every month, and what to pack.`;
+  const h2 = he ? `מזג אוויר ${place}` : `Weather ${place}`;
+  const intro = he ? `בעמוד הזה אפשר לראות את תחזית מזג האוויר ל-7 הימים הקרובים ${cs.length > 1 ? "בערים " + list : hePrep(names[0])}, את הטמפרטורות והגשם הרגילים בכל חודש בשנה, ומה כדאי לארוז לנסיעה ${place}.`
+    : `This page shows the 7-day weather forecast ${cs.length > 1 ? "for " + list : "for " + names[0]}, the usual temperatures and rain in every month of the year, and what to pack for a trip ${place}.`;
+  const ns = he ? "התחזית נטענת בדפדפן, ולכן כדי לראות אותה צריך להפעיל JavaScript." : "The forecast loads in your browser, so JavaScript needs to be enabled to see it.";
+  return { place, title, desc, html: `<h2>${esc(h2)}</h2>\n  <p>${esc(intro)}</p>\n  <noscript><p>${esc(ns)}</p></noscript>` };
+}
+function buildWeather(l, c) {
+  const L = I18N[l];
+  const sfx = c ? "/" + c.slug : "";
+  const hePath = "/weather" + sfx, enPath = "/en/weather" + sfx;
+  const canonical = SITE + (l === "he" ? hePath : enPath);
+  const content = render(read(`src/weather.${l}.html`), {});
+  const F = c ? wxFacts(c, l) : null;
+  const vars = {
+    ...Object.fromEntries(Object.entries(L).filter(([, v]) => typeof v === "string")),
+    lang: l, dir: L.dir, title: esc(F ? F.title : L.wx_title), description: esc(F ? F.desc : L.wx_desc), canonical,
+    seo: F ? F.html : "", w_h1_place: F ? F.place + "?" : L.w_h1_place,
+    robots: SITE_CFG.weatherIndexable ? "" : '<meta name="robots" content="noindex">',
+    alternates: alternates(hePath, enPath), ogImage: SITE + (l === "he" ? "/og.png" : "/og-en.png"),
+    ver: VER, brand: "Ma Mezeg?", homeHref: homePath(l), selfHref: l === "he" ? hePath : enPath, langHref: l === "he" ? enPath : hePath,
+    privacyHref: l === "he" ? "/privacy" : "/en/privacy", contactBtn: contactBtn(l),
+    a11yLink: `<a href="${l === "he" ? "/accessibility" : "/en/accessibility"}">${L.a11y_link}</a>`, content,
+  };
+  return render(WX_TEMPLATE, vars);
+}
+
 /* ---------- output ---------- */
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
@@ -359,6 +406,14 @@ write("accessibility/index.html", buildDoc("he", "a11y"));
 write("en/accessibility/index.html", buildDoc("en", "a11y"));
 write("electricity/index.html", buildElectricity("he"));
 write("en/electricity/index.html", buildElectricity("en"));
+write("weather/index.html", buildWeather("he"));
+write("en/weather/index.html", buildWeather("en"));
+for (const c of WXC) {
+  write(`weather/${c.slug}/index.html`, buildWeather("he", c));
+  write(`en/weather/${c.slug}/index.html`, buildWeather("en", c));
+}
+write("wx.js", "window.WX=" + JSON.stringify(WXD) + ";");
+write("weather.js", weatherJs);
 for (const c of data) {
   write(`electricity/${c.slug}/index.html`, buildElectricity("he", c));
   write(`en/electricity/${c.slug}/index.html`, buildElectricity("en", c));
@@ -394,11 +449,11 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 ${urlEntry("/", "/en", lastmod)}
 ${urlEntry("/privacy", "/en/privacy", SITE_CFG.privacyUpdated)}
 ${urlEntry("/accessibility", "/en/accessibility", SITE_CFG.a11yUpdated || SITE_CFG.privacyUpdated)}
-${SITE_CFG.electricityIndexable ? [urlEntry("/electricity", "/en/electricity", lastmod), ...data.map((c) => urlEntry("/electricity/" + c.slug, "/en/electricity/" + c.slug, lastmod))].join("\n") + "\n" : ""}${data.map((c) => urlEntry(urlPath(c, "he"), urlPath(c, "en"), c.verified)).join("\n")}
+${SITE_CFG.electricityIndexable ? [urlEntry("/electricity", "/en/electricity", lastmod), ...data.map((c) => urlEntry("/electricity/" + c.slug, "/en/electricity/" + c.slug, lastmod))].join("\n") + "\n" : ""}${SITE_CFG.weatherIndexable ? [urlEntry("/weather", "/en/weather", lastmod), ...WXC.map((c) => urlEntry("/weather/" + c.slug, "/en/weather/" + c.slug, lastmod))].join("\n") + "\n" : ""}${data.map((c) => urlEntry(urlPath(c, "he"), urlPath(c, "en"), c.verified)).join("\n")}
 </urlset>
 `;
 write("sitemap.xml", sitemap);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
-const pages = 8 + data.length * 4;
+const pages = 8 + data.length * 4 + 2 + WXC.length * 2;
 console.log(`Kama Tip build OK: ${data.length} countries, ${pages} pages, version ${VER}`);

@@ -42,6 +42,7 @@
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = a;
     $("#c-flag").textContent = c.flag; $("#c-name").textContent = nm(c); $("#sym").textContent = c.sym;
     var ec = $("#elec-cta"); if (ec) { ec.href = (isHe ? "" : "/en") + "/electricity/" + c.slug; ec.textContent = fmt(L.elec_cta, { place: S.placeOf(c, lang, L, false) }); }
+    var wc = $("#wx-cta"); if (wc) { if (c.slug === "israel") { wc.href = (isHe ? "" : "/en") + "/weather"; wc.textContent = L.wx_link; } else { wc.href = (isHe ? "" : "/en") + "/weather/" + c.slug; wc.textContent = fmt(L.wx_cta, { place: S.placeOf(c, lang, L, false) }); } }
     syncFavBtn();
     document.querySelectorAll("#quick button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.en === c.en); });
 

@@ -93,7 +93,8 @@
       (home ? "" : '<p class="vnote' + (warn ? " warn" : "") + '">' + msg + "</p>") +
       (buy ? '<div class="buy"><h3>' + T.buy + "</h3>" + buy + (CFG.disclosure ? '<p class="disc">' + T.disc + "</p>" : "") + "</div>" : "") +
       '<p class="vnote">' + T.mhz + ": " + T.note + "</p>" +
-      '<a class="tip-cta" href="' + (he ? "" : "/en") + "/tip/" + c.slug + '">' + window.Shared.fmt(window.I18N[he ? "he" : "en"].tip_cta, { place: window.Shared.placeOf(c, he ? "he" : "en", window.I18N[he ? "he" : "en"], false) }) + "</a></div>";
+      '<a class="tip-cta" href="' + (he ? "" : "/en") + "/tip/" + c.slug + '">' + window.Shared.fmt(window.I18N[he ? "he" : "en"].tip_cta, { place: window.Shared.placeOf(c, he ? "he" : "en", window.I18N[he ? "he" : "en"], false) }) + "</a>" +
+      (home ? "" : '<a class="tip-cta alt" href="' + (he ? "" : "/en") + "/weather/" + c.slug + '">' + window.Shared.fmt(window.I18N[he ? "he" : "en"].wx_cta, { place: window.Shared.placeOf(c, he ? "he" : "en", window.I18N[he ? "he" : "en"], false) }) + "</a>") + "</div>";
   }
 
   /* ---------- country combobox (type to search, or open the list) ---------- */

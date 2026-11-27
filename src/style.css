@@ -338,3 +338,48 @@ html.a11y-contrast .elec-cta{background:#fff!important;color:#000!important;bord
 .tip-cta:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
 .article .tip-cta,.article .tip-cta:visited{color:var(--on-accent);text-decoration:none}
 html.a11y-contrast .tip-cta{background:#0030B0!important;color:#fff!important}
+
+/* ---------- weather page ---------- */
+.wx-title{font:700 22px var(--body);margin:0 0 10px}
+.wx-card h3{font:700 15px var(--body);margin:18px 0 8px;color:var(--ink)}
+.wx-cities{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.wx-cities button{font:600 13px var(--body);border-radius:999px;border:1.5px solid var(--line);background:var(--paper-2);color:var(--ink);padding:5px 12px;cursor:pointer}
+.wx-cities button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wx-cities button:focus-visible,.wx-m:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.wx-load,.wx-err{font-size:14px;color:var(--muted);margin:14px 0}
+.wx-err{color:var(--warn)}
+.wx-now{display:flex;align-items:center;gap:14px;margin:8px 0 4px}
+.wx-now .ic{font-size:44px;line-height:1}
+.wx-now b{display:block;font:700 34px/1 var(--body)}
+.wx-now span:not(.ic){font-size:14px;color:var(--muted)}
+.wx-week{list-style:none;margin:0;padding:0}
+.wx-week li{display:grid;grid-template-columns:64px 28px 1fr auto auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.wx-week li:first-child{border-top:0}
+.wx-week .d{font-weight:600}
+.wx-week .lb{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-week .t{font-variant-numeric:tabular-nums;text-align:end}
+.wx-week .r{color:var(--muted);font-size:12px;min-width:46px;text-align:end}
+.wx-pack{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.wx-pack li{background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.wx-clim{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;direction:ltr}
+.wx-m{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.wx-m.on{background:var(--paper-2);box-shadow:inset 0 0 0 2px var(--accent)}
+.wx-m .hi,.wx-m .lo,.wx-m .mm{font-size:11px;font-variant-numeric:tabular-nums}
+.wx-m .lo{color:var(--muted)}
+.wx-m .bar{position:relative;width:10px;height:54px;background:var(--line);border-radius:6px}
+.wx-m .bar i{position:absolute;left:0;right:0;border-radius:6px;background:linear-gradient(#F59E0B,#2563EB)}
+.wx-m .rn{display:flex;align-items:flex-end;width:10px;height:26px;background:var(--line);border-radius:4px;overflow:hidden}
+.wx-m .rn i{display:block;width:100%;background:#2563EB}
+.wx-m .mm{color:var(--muted)}
+.wx-m .mn{font-size:11px;font-weight:600}
+.wx-legend{font-size:12px;color:var(--muted);margin:8px 0 0}
+.wx-mbox{background:var(--paper-2);border-radius:12px;padding:12px 14px;margin-top:10px}
+.wx-mbox p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.wx-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.wx-links .tip-cta{margin:0}
+.tip-cta.alt{background:var(--paper-2);color:var(--ink);border:1px solid var(--line)}
+.article .tip-cta.alt,.article .tip-cta.alt:visited{color:var(--ink)}
+.wx-src{margin-top:12px}
+@media (max-width:480px){.wx-week li{grid-template-columns:54px 26px 1fr auto;}.wx-week .r{display:none}.wx-m .mm,.wx-m .lo{font-size:10px}}
+html.a11y-contrast .wx-cities button[aria-pressed="true"]{background:#0030B0!important;color:#fff!important}
+html.a11y-contrast .tip-cta.alt{background:#fff!important;color:#000!important;border-color:#000!important}
