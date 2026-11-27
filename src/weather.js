@@ -8,7 +8,7 @@
   var API = { forecast: "https://api.open-meteo.com/v1/forecast", archive: "https://archive-api.open-meteo.com/v1/archive" };
   var CLIMATE_FROM = 2015, CLIMATE_TO = 2024, CACHE_DAYS = 30;
   var T = he ? {
-    now: "עכשיו", week: "תחזית ל-7 ימים", climate: "אקלים לפי חודשים", pack: "מה כדאי לארוז", today: "היום",
+    now: "עכשיו", week: "תחזית ל-7 ימים", climate: "אקלים לפי חודשים", pack: "מה כדאי לארוז לשבוע הקרוב", today: "היום",
     hi: "גבוהה", lo: "נמוכה", rain: "גשם", rainy: "ימי גשם", mm: "מ״מ", loading: "טוענים תחזית…", retry: "נסו שוב",
     err: "לא הצלחנו לטעון את נתוני מזג האוויר. בדקו את החיבור לאינטרנט ונסו שוב.",
     clim_note: "ממוצע של {a}–{b}. זה מה שבדרך כלל קורה בחודש הזה, לא תחזית לתאריך מסוים.",
@@ -19,7 +19,7 @@
     months: ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"],
     wc: { 0: "בהיר", 1: "בהיר ברובו", 2: "מעונן חלקית", 3: "מעונן", 45: "ערפל", 48: "ערפל", 51: "טפטוף קל", 53: "טפטוף", 55: "טפטוף חזק", 56: "טפטוף קפוא", 57: "טפטוף קפוא", 61: "גשם קל", 63: "גשם", 65: "גשם חזק", 66: "גשם קפוא", 67: "גשם קפוא", 71: "שלג קל", 73: "שלג", 75: "שלג כבד", 77: "גרגרי שלג", 80: "ממטרים קלים", 81: "ממטרים", 82: "ממטרים חזקים", 85: "ממטרי שלג", 86: "ממטרי שלג", 95: "סופת רעמים", 96: "סופת רעמים וברד", 99: "סופת רעמים וברד" }
   } : {
-    now: "Now", week: "7-day forecast", climate: "Climate by month", pack: "What to pack", today: "Today",
+    now: "Now", week: "7-day forecast", climate: "Climate by month", pack: "What to pack this week", today: "Today",
     hi: "High", lo: "Low", rain: "Rain", rainy: "Rainy days", mm: "mm", loading: "Loading forecast…", retry: "Try again",
     err: "We couldn't load the weather data. Check your connection and try again.",
     clim_note: "Average for {a}–{b}. This is what usually happens in that month, not a forecast for a specific date.",
@@ -96,17 +96,17 @@
     if (rainy) p.push("☂️ " + T.p_rain);
     return p;
   }
-  function chips(list) { return '<ul class="wx-pack">' + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
+  function chips(list) {  return '<ul class="wx-pack">' + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
 
   /* ---------- rendering ---------- */
-  var cur = null, city = 0, selMonth = new Date().getMonth(), clim = null, token = 0;
+  var packNow = "", cur = null, city = 0, selMonth = new Date().getMonth(), clim = null, token = 0;
   var place = function (c) { return S.placeOf(c, he ? "he" : "en", L, false); };
   var slugify = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
   var cityName = function (ct) { return he ? ct.he : ct.en; };
 
   function dayName(iso, i) {
-    if (i === 0) return T.today;
     var p = iso.split("-");
+    if (i === 0) return T.today + " · " + (+p[2]) + "." + (+p[1]);
     return new Intl.DateTimeFormat(L.date_locale, { weekday: "short", day: "numeric", month: "numeric" }).format(new Date(+p[0], +p[1] - 1, +p[2]));
   }
   function forecastHtml(f) {
@@ -140,7 +140,7 @@
     var el = $("#wx-month"); if (!el || !clim) return;
     var x = clim[selMonth], mn = T.months[selMonth];
     el.innerHTML = '<div class="wx-mbox"><p>' + esc(T.in_month.replace("{m}", mn).replace("{hi}", Math.round(x.hi)).replace("{lo}", Math.round(x.lo)).replace("{wet}", Math.round(x.wet))) +
-      "</p>" + chips(packing(x.hi, x.lo, x.wet >= 8)) + "</div>";
+      "</p>" + (packing(x.hi, x.lo, x.wet >= 8).join("|") === packNow ? "" : chips(packing(x.hi, x.lo, x.wet >= 8))) + "</div>";
     document.querySelectorAll(".wx-m").forEach(function (b) { var on = +b.dataset.m === selMonth; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   }
   function ctas(c) {
@@ -165,6 +165,7 @@
     loadForecast(ct).then(function (f) {
       if (my !== token) return;
       var F = forecastHtml(f);
+      packNow = packing(F.hi, F.lo, F.rainy).join("|");
       body.innerHTML = F.html + '<div class="wx-pack-wrap"><h3>' + T.pack + "</h3>" + chips(packing(F.hi, F.lo, F.rainy)) + '</div><div id="wx-climate"></div>';
       return loadClimate(ct).then(function (m) {
         if (my !== token) return;
@@ -179,6 +180,8 @@
   }
   function syncUrl(c) {
     var base = (he ? "" : "/en") + "/weather/" + c.slug, list = WX[c.slug];
+    var cn = document.querySelector('link[rel="canonical"]'), ou = document.querySelector('meta[property="og:url"]');
+    if (cn) cn.href = location.origin + base; if (ou) ou.content = location.origin + base;
     history.replaceState(null, "", base + (city > 0 ? "?city=" + slugify(list[city].en) : ""));
     var lb = document.querySelector(".langbtn"); if (lb) lb.href = (he ? "/en" : "") + "/weather/" + c.slug + (city > 0 ? "?city=" + slugify(list[city].en) : "");
   }
@@ -205,10 +208,13 @@
   }
   function renderList(qs) {
     qs = qs.trim().toLowerCase();
+    var rank = function (c) { var a = [c.he, c.en.toLowerCase()]; return a.indexOf(qs) >= 0 ? 0 : (a[0].indexOf(qs) === 0 || a[1].indexOf(qs) === 0) ? 1 : 2; };
     filtered = LIST.filter(function (c) {
       return !qs || c.he.indexOf(qs) >= 0 || c.en.toLowerCase().indexOf(qs) >= 0 ||
         WX[c.slug].some(function (ct) { return ct.he.indexOf(qs) >= 0 || ct.en.toLowerCase().indexOf(qs) >= 0; });
-    }); active = 0;
+    });
+    if (qs) filtered = filtered.map(function (c, i) { return [rank(c), i, c]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+    active = 0;
     var ul = $("#combo-list");
     ul.innerHTML = filtered.map(function (c, i) {
       return '<li role="option" id="opt' + i + '" aria-selected="' + (i === active) + '" data-i="' + i + '"><span>' + c.flag + "</span>" + esc(nm(c)) + '<span class="en">' + esc(he ? c.en : c.he) + "</span></li>";

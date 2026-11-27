@@ -386,7 +386,7 @@ function buildWeather(l, c) {
   const vars = {
     ...Object.fromEntries(Object.entries(L).filter(([, v]) => typeof v === "string")),
     lang: l, dir: L.dir, title: esc(F ? F.title : L.wx_title), description: esc(F ? F.desc : L.wx_desc), canonical,
-    seo: F ? F.html : "", w_h1_place: F ? F.place + "?" : L.w_h1_place,
+    seo: (F ? F.html : "") + (c ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Kama Tip", item: SITE + homePath(l) }, { "@type": "ListItem", position: 2, name: l === "he" ? "מזג אוויר" : "Weather", item: SITE + (l === "he" ? "/weather" : "/en/weather") }, { "@type": "ListItem", position: 3, name: l === "he" ? c.he : c.en, item: canonical }] }).replace(/</g, "\\u003c")}</script>` : ""), w_h1_place: F ? F.place + "?" : L.w_h1_place,
     robots: SITE_CFG.weatherIndexable ? "" : '<meta name="robots" content="noindex">',
     alternates: alternates(hePath, enPath), ogImage: SITE + (l === "he" ? "/og.png" : "/og-en.png"),
     ver: VER, brand: "Ma Mezeg?", homeHref: homePath(l), selfHref: l === "he" ? hePath : enPath, langHref: l === "he" ? enPath : hePath,

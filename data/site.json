@@ -10,5 +10,5 @@
     "note": "put your affiliate/search URL templates here; {q} is the search words; leave ksp empty to hide that button"
   },
   "affiliateDisclosure": false,
-  "weatherIndexable": true
+  "weatherIndexable": false
 }
