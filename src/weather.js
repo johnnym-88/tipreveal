@@ -197,6 +197,7 @@
     $("#h-place").textContent = place(c) + "?";
     document.title = (he ? "מזג אוויר " : "Weather ") + place(c) + " | Ma Mezeg?";
     if (!keepCity || city > 0) syncUrl(c);
+    if (!keepCity) S.swapSeo((he ? "" : "/en") + "/weather/" + c.slug);
     render(c);
   }
 

@@ -112,6 +112,7 @@
     $("#h-place").textContent = S.placeOf(c, he ? "he" : "en", L, false) + "?";
     document.title = (he ? "איזה שקע חשמל יש " : "Which power plug ") + S.placeOf(c, he ? "he" : "en", L, false) + "? | Kama Tip";
     show(c.slug);
+    S.swapSeo((he ? "" : "/en") + "/electricity/" + c.slug);
   }
   function openCombo(o) {
     $("#combo").classList.toggle("open", o); $("#combo-btn").setAttribute("aria-expanded", o);

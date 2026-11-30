@@ -51,7 +51,22 @@
   }
   function onAccent(a) { return lum(a) > 0.45 ? "#1A1936" : "#FFFFFF"; }
   function accentText(a) { return lum(a) > 0.45 ? "color-mix(in srgb, " + a + " 45%, #1A1936)" : a; }
-  var api = { SAMPLE: SAMPLE, fmt: fmt, money: money, placeOf: placeOf, pctRange: pctRange, rangePhrase: rangePhrase,
+  /* Country switch on the weather/electricity pages: replace the static #seo text (and meta description)
+     with the one from that country's own prebuilt page, so crawlers and users see the same text. */
+  var seoTok = 0;
+  function swapSeo(path) {
+    var my = ++seoTok, box = document.getElementById("seo");
+    if (!box || !root.fetch || !root.DOMParser) return;
+    root.fetch(path, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) {
+      if (my !== seoTok) return;
+      var d = new DOMParser().parseFromString(h, "text/html"), n = d.getElementById("seo");
+      if (!n) throw 0;
+      box.innerHTML = n.innerHTML;
+      var m = d.querySelector('meta[name="description"]'), cm = document.querySelector('meta[name="description"]');
+      if (m && cm) cm.content = m.content;
+    }).catch(function () { if (my === seoTok) box.innerHTML = ""; });
+  }
+  var api = { swapSeo: swapSeo, SAMPLE: SAMPLE, fmt: fmt, money: money, placeOf: placeOf, pctRange: pctRange, rangePhrase: rangePhrase,
               onAccent: onAccent, accentText: accentText };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Shared = api;
 })(typeof window !== "undefined" ? window : globalThis);
